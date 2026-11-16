@@ -22,6 +22,10 @@
     <properties>
         <java.version>17</java.version>
         <jacoco.version>0.8.13</jacoco.version>
+
+         <!-- Security fix: override Boot-managed Tomcat 11.0.24 (CVE-2026-65182, -65637, -65905, -68525 - CRITICAL) -->
+        <tomcat.version>11.0.25</tomcat.version>     
+             
         <!-- Bootstrap class has no logic worth testing -->
         <sonar.coverage.exclusions>**/StudentApiApplication.java</sonar.coverage.exclusions>
     </properties>
