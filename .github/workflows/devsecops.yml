@@ -6,8 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
-  id-token: write   # required only for the OIDC login option
+  contents: read    # least privilege by default for every job
 
 env:
   AWS_REGION: ap-southeast-2                 # Sydney - region locked by the AWS free-plan project
@@ -50,6 +49,9 @@ jobs:
     name: Docker Build, Trivy Scan & ECR Push
     needs: build-test-sast
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write   # only this job may request an OIDC token (used by the OIDC login option)
     env:
       IMAGE_TAG: ${{ github.sha }}
     steps:
@@ -74,14 +76,14 @@ jobs:
       # ---- AWS authentication: set repo variable AWS_AUTH_MODE = oidc  OR  keys ----
       - name: Configure AWS credentials (OIDC - short-lived, no stored keys)
         if: ${{ vars.AWS_AUTH_MODE == 'oidc' }}
-        uses: aws-actions/configure-aws-credentials@v4
+        uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a # v4.3.1
         with:
           role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
           aws-region: ${{ env.AWS_REGION }}
 
       - name: Configure AWS credentials (access keys fallback)
         if: ${{ vars.AWS_AUTH_MODE != 'oidc' }}
-        uses: aws-actions/configure-aws-credentials@v4
+        uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a # v4.3.1
         with:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
@@ -89,7 +91,7 @@ jobs:
 
       - name: Login to Amazon ECR
         id: ecr
-        uses: aws-actions/amazon-ecr-login@v2
+        uses: aws-actions/amazon-ecr-login@03f1aad4c6c7ffd436567f42f9384779290529bd # v2.1.7
 
       - name: Push validated image to ECR
         env:
