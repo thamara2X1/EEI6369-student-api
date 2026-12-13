@@ -1,0 +1,11 @@
+# Trivy accepted-risk exceptions for the EEI6369 student-api image.
+#
+# The pipeline fails on EVERY CRITICAL CVE (fixed or unfixed) unless its ID is
+# listed below. Add an entry only after review, one CVE per line, with a reason,
+# the owner and a review date, for example:
+#
+#   # CVE-2099-00000  no upstream fix yet; vulnerable code path not used by the API
+#   #                 owner: Vinindu  review by: 2027-01-31
+#   CVE-2099-00000
+#
+# Current accepted exceptions: none

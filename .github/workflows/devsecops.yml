@@ -69,9 +69,10 @@ jobs:
           image-ref: ${{ env.ECR_REPOSITORY }}:${{ env.IMAGE_TAG }}
           format: table
           severity: CRITICAL
-          vuln-type: os,library
-          ignore-unfixed: true   # only CVEs that HAVE a fix can block the build
-          exit-code: '1'
+          vuln-type: os,library       # OS packages (Alpine) + Java libraries inside app.jar
+          ignore-unfixed: false       # unfixed CRITICAL CVEs also break the build
+          trivyignores: .trivyignore  # only documented, reviewed exceptions are skipped
+          exit-code: '1'              # any remaining CRITICAL CVE -> job fails -> no ECR push
 
       # ---- AWS authentication: set repo variable AWS_AUTH_MODE = oidc  OR  keys ----
       - name: Configure AWS credentials (OIDC - short-lived, no stored keys)
